@@ -283,7 +283,7 @@
           qq[i * cols + j] = q; rr[i * cols + j] = r;
           const tone = U.clamp(bodyTone + 0.10 * fold[j] - 0.45 * Math.exp(-Math.pow((q - 0.14) / 0.06, 2)), 0, 1);
           let col = mix3(C.PAPER_DARK, C.PAPER_LIGHT, tone);
-          col = mix3(col, [255, 226, 232], rim);
+          col = mix3(col, [226, 236, 255], rim);
           color[o] = col[0]; color[o + 1] = col[1]; color[o + 2] = col[2];
         }
       }

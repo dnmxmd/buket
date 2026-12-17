@@ -45,11 +45,13 @@
       say('lilies');
       this.lilies = new L.Lilies(lilyDirs, spacing);
       this.butterfly = C.BUTTERFLY ? new L.Butterfly(coarse / 2.0) : null;
+      this.flights = this.butterfly ? L.Butterfly.flights(Math.max(1, C.BUTTERFLY_COUNT || 1)) : [];
 
       this.fixed = fixedData.n;
       this.petalEnd = this.fixed + this.lilies.petals;
       this.bouquet = this.fixed + this.lilies.total;
-      const flyCount = this.butterfly ? this.butterfly.count : 0;
+      const flyCount = this.butterfly ? this.butterfly.count * this.flights.length : 0;
+      this.flyCount = flyCount;
       const n = this.bouquet + flyCount;
       this.n = n;
 
@@ -60,8 +62,16 @@
       color.set(this.lilies.color, this.fixed * 3);
       material.set(this.lilies.material, this.fixed);
       if (this.butterfly) {
-        color.set(this.butterfly.color, this.bouquet * 3);
-        material.set(this.butterfly.material, this.bouquet);
+        const base = this.butterfly.color, bn = this.butterfly.count;
+        this.flights.forEach((f, fi) => {
+          const at = this.bouquet + fi * bn;
+          for (let i = 0; i < bn; i++) {
+            for (let k = 0; k < 3; k++) {
+              color[(at + i) * 3 + k] = clamp(base[i * 3 + k] * f.tint[k], 0, 255);
+            }
+          }
+          material.fill(M.WING, at, at + bn);
+        });
       }
       this.color = color;
       this.material = material;
@@ -124,7 +134,7 @@
       const out = new Float32Array(steps * 2);
       for (let i = 0; i < steps; i++) {
         const t = i / (steps - 1);
-        const p = L.Butterfly.path((t - 1.0) * C.INTRO_SECONDS);
+        const p = L.Butterfly.path((t - 1.0) * C.INTRO_SECONDS, this.flights[0]);
         const zoom = this.focal / (C.CAMERA_DISTANCE - p[1] * Math.sin(tilt) - p[2] * Math.cos(tilt));
         const lifted = p[1] * Math.cos(tilt) - p[2] * Math.sin(tilt) + C.CENTER_HEIGHT;
         out[i * 2] = this.cx + zoom * p[0];
@@ -199,12 +209,16 @@
       }
 
       if (this.butterfly) {
-        const pose = this.butterfly.pose(seconds);
-        const fn = this.butterfly.count;
-        for (let i = 0; i < fn; i++) {
-          for (let k = 0; k < 3; k++) {
-            this.flyPos[i * 3 + k] = pose.pos[i * 3] * viewT[0][k] + pose.pos[i * 3 + 1] * viewT[1][k] + pose.pos[i * 3 + 2] * viewT[2][k];
-            this.flyNrm[i * 3 + k] = pose.nrm[i * 3] * viewT[0][k] + pose.nrm[i * 3 + 1] * viewT[1][k] + pose.nrm[i * 3 + 2] * viewT[2][k];
+        const bn = this.butterfly.count;
+        for (let fi = 0; fi < this.flights.length; fi++) {
+          const pose = this.butterfly.pose(seconds, this.flights[fi]);
+          const off = fi * bn;
+          for (let i = 0; i < bn; i++) {
+            const o = (off + i) * 3;
+            for (let k = 0; k < 3; k++) {
+              this.flyPos[o + k] = pose.pos[i * 3] * viewT[0][k] + pose.pos[i * 3 + 1] * viewT[1][k] + pose.pos[i * 3 + 2] * viewT[2][k];
+              this.flyNrm[o + k] = pose.nrm[i * 3] * viewT[0][k] + pose.nrm[i * 3 + 1] * viewT[1][k] + pose.nrm[i * 3 + 2] * viewT[2][k];
+            }
           }
         }
       }
@@ -281,7 +295,7 @@
         }
       }
       if (this.butterfly) {
-        for (let i = 0; i < this.butterfly.count; i++) {
+        for (let i = 0; i < this.flyCount; i++) {
           pushPoint(this.bouquet + i, this.flyPos[i * 3], this.flyPos[i * 3 + 1], this.flyPos[i * 3 + 2]);
         }
       }

@@ -72,30 +72,56 @@
       this.nrm = new Float32Array(n * 3);
     }
 
-    static path(seconds) {
-      const phase = TAU * seconds / C.LOOP_SECONDS;
+    /* The lead butterfly keeps the original numbers; the rest vary around them. */
+    static get BASE() {
+      return { phase: 0, radiusX: 2.30, radiusZ: 1.90, height: 2.15, scale: 1.0, flaps: C.BUTTERFLY_FLAPS, tint: [1, 1, 1] };
+    }
+
+    static flights(count) {
+      const out = [Butterfly.BASE];
+      const rng = new U.RNG(11);
+      const tints = [[0.82, 0.96, 1.14], [1.10, 0.92, 1.12], [0.78, 1.06, 1.08], [1.12, 1.10, 1.12]];
+      for (let i = 1; i < count; i++) {
+        out.push({
+          phase: TAU * i / count + rng.uniform(-0.4, 0.4),
+          radiusX: rng.uniform(1.65, 3.15),
+          radiusZ: rng.uniform(1.35, 2.60),
+          height: rng.uniform(0.85, 3.10),
+          scale: rng.uniform(0.52, 0.86),
+          flaps: C.BUTTERFLY_FLAPS * rng.uniform(0.78, 1.42),
+          tint: tints[(i - 1) % tints.length]
+        });
+      }
+      return out;
+    }
+
+    static path(seconds, flight) {
+      const f = flight || Butterfly.BASE;
+      const phase = TAU * seconds / C.LOOP_SECONDS + f.phase;
       const early = C.INTRO_SECONDS > 0 ? Math.max(0.0, -seconds / C.INTRO_SECONDS) : 0.0;
       const orbit = phase - TAU * C.INTRO_TURNS * Math.pow(early, 1.6);
-      const height = 2.15 + 0.28 * Math.sin(2 * phase + 0.6) + 0.10 * Math.sin(5 * phase);
+      const height = f.height + 0.28 * Math.sin(2 * phase + 0.6) + 0.10 * Math.sin(5 * phase);
       return [
-        2.30 * Math.sin(orbit) - 5.0 * Math.pow(early, 7),
+        f.radiusX * Math.sin(orbit) - 5.0 * Math.pow(early, 7),
         height - 6.6 * Math.pow(early, 1.4),
-        (1.9 + 0.5 * early) * Math.cos(orbit)
+        (f.radiusZ + 0.5 * early) * Math.cos(orbit)
       ];
     }
 
-    pose(seconds) {
-      const phase = TAU * seconds / C.LOOP_SECONDS;
-      const beat = Math.sin(C.BUTTERFLY_FLAPS * phase);
+    pose(seconds, flight) {
+      const f = flight || Butterfly.BASE;
+      const k = f.scale;
+      const phase = TAU * seconds / C.LOOP_SECONDS + f.phase;
+      const beat = Math.sin(f.flaps * phase);
       const flap = (24 + 40 * beat) * Math.PI / 180;
       const c = Math.cos(flap), s = Math.sin(flap);
-      const p0 = Butterfly.path(seconds + 0.04), p1 = Butterfly.path(seconds - 0.04);
+      const p0 = Butterfly.path(seconds + 0.04, f), p1 = Butterfly.path(seconds - 0.04, f);
       const ahead = unit3([(p0[0] - p1[0]) * 1.0, (p0[1] - p1[1]) * 0.6, (p0[2] - p1[2]) * 1.0]);
       const side = unit3(cross3([-0.15, 1.0, 0.75], ahead));
       const mid = cross3(ahead, side);
       const frame = [side, mid, ahead];
-      const here = Butterfly.path(seconds);
-      const where = [here[0], here[1] - 0.05 * beat, here[2]];
+      const here = Butterfly.path(seconds, f);
+      const where = [here[0], here[1] - 0.05 * beat * k, here[2]];
       const nw = this.wingN, bn = this.bodyCount;
       const pos = this.pos, nrm = this.nrm;
       const place = (i, lx, ly, lz, nx, ny, nz) => {
@@ -106,12 +132,12 @@
         }
       };
       for (let i = 0; i < nw; i++) {
-        const x = this.wingX[i], z = this.wingZ[i];
+        const x = this.wingX[i] * k, z = this.wingZ[i] * k;
         place(i, x * c, x * s, z, -s, c, 0);
         place(nw + i, -x * c, x * s, z, s, c, 0);
       }
       for (let i = 0; i < bn; i++) {
-        place(2 * nw + i, this.body[i * 3], this.body[i * 3 + 1], this.body[i * 3 + 2],
+        place(2 * nw + i, this.body[i * 3] * k, this.body[i * 3 + 1] * k, this.body[i * 3 + 2] * k,
           this.bodyN[i * 3], this.bodyN[i * 3 + 1], this.bodyN[i * 3 + 2]);
       }
       return { pos, nrm };
