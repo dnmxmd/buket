@@ -39,16 +39,3 @@ and the point spacing are both derived from it, so lower values are much faster.
 | `js/scene.js` | chunk culling, projection, per-cell depth buffer, shading, gap filling |
 | `js/painter.js` | glyph atlas and the cell grid -> pixels composition, plus the HUD |
 | `js/main.js` | sizing, the animation loop, keys, capture |
-
-## Differences from the Python original
-
-- **Video export** is a WebM capture of the live canvas (`s`) rather than an ffmpeg
-  encode, since a browser has no ffmpeg. Frame-exact lossless export is the one thing
-  the port cannot reproduce.
-- **Randomness** uses a seeded mulberry32 generator, not numpy's PCG64. The structure,
-  counts and distributions match, but the individual freckles, dew drops and leaf angles
-  land in different places than the Python render.
-- **Threads**: the Python version spreads shading over a thread pool. This runs on one
-  thread and leans on the same adaptive `detail` fallback to hold the frame rate.
-- Everything else — the camera, bloom curves, lighting model, material tokens, depth
-  bias, gap closing, contact shading, close-up timing and the HUD — follows the source.
