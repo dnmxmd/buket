@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lily bouquet — ascii</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main id="stage"></main>
+  <aside id="panel">
+    <h1>lily bouquet</h1>
+    <p>A rotating lily bouquet and a blue morpho, drawn entirely out of source-code characters.</p>
+    <label class="field">
+      resolution <span id="quality-value"></span>
+      <input id="quality" type="range" min="0.3" max="1.6" step="0.05" value="1">
+    </label>
+    <ul class="keys">
+      <li><button data-key=" "><kbd>␣</kbd>play / pause</button></li>
+      <li><button data-key="r"><kbd>r</kbd>restart the loop</button></li>
+      <li><button data-key="s"><kbd>s</kbd>record webm</button></li>
+      <li><button data-key="p"><kbd>p</kbd>save png frame</button></li>
+      <li><button data-key="h"><kbd>h</kbd>hide this panel</button></li>
+      <li><button data-key="f"><kbd>f</kbd>fullscreen</button></li>
+    </ul>
+    <div id="status"></div>
+    <footer>
+      4 s of dust assembling the bouquet, then an 11 s loop with a close-up pass.
+      Lower the resolution if the frame rate drops.
+    </footer>
+  </aside>
+</div>
+<div id="loader"><span id="loader-text">building geometry</span></div>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/build.js"></script>
+<script src="js/lilies.js"></script>
+<script src="js/butterfly.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/painter.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
