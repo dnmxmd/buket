@@ -39,3 +39,5 @@ and the point spacing are both derived from it, so lower values are much faster.
 | `js/scene.js` | chunk culling, projection, per-cell depth buffer, shading, gap filling |
 | `js/painter.js` | glyph atlas and the cell grid -> pixels composition, plus the HUD |
 | `js/main.js` | sizing, the animation loop, keys, capture |
+
+https://buket-gamma.vercel.app
