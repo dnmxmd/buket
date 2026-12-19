@@ -6,7 +6,8 @@
   const stage = document.getElementById('stage');
   const loader = document.getElementById('loader');
   const loaderText = document.getElementById('loader-text');
-  const statusEl = document.getElementById('status');
+  // the panel is commented out in index.html, so its elements may be missing
+  const statusEl = document.getElementById('status') || document.createElement('div');
   const qualityEl = document.getElementById('quality');
   const qualityOut = document.getElementById('quality-value');
 
@@ -14,7 +15,7 @@
   let seconds = 0.0;
   let paused = false;
   let last = 0;
-  let quality = parseFloat(qualityEl.value);
+  let quality = qualityEl ? parseFloat(qualityEl.value) : 1;
   let recorder = null;
   let chunks = [];
   let rebuildTimer = 0;
@@ -121,13 +122,15 @@
     }
   });
 
-  qualityEl.addEventListener('input', () => {
-    quality = parseFloat(qualityEl.value);
+  if (qualityEl) {
+    qualityEl.addEventListener('input', () => {
+      quality = parseFloat(qualityEl.value);
+      qualityOut.textContent = quality.toFixed(2) + '\u00d7';
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(build, 250);
+    });
     qualityOut.textContent = quality.toFixed(2) + '\u00d7';
-    clearTimeout(rebuildTimer);
-    rebuildTimer = setTimeout(build, 250);
-  });
-  qualityOut.textContent = quality.toFixed(2) + '\u00d7';
+  }
 
   window.addEventListener('resize', () => {
     clearTimeout(rebuildTimer);

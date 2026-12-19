@@ -132,9 +132,9 @@
       const line = Math.round(Math.max(11, Math.round(C.HUD_SIZE * this.k)) * 1.2 * 1.25);
       const deg = U.pmod(angle, 360).toFixed(2).padStart(6, '0');
       const lines = [
-        [C.USERNAME, C.HUD_COLOR],
-        ['rotation ' + deg + '\u00b0   bloom ' + Math.round(bloom * 100).toString().padStart(3, ' ') + '%', C.HUD_DIM],
-        ['letters ' + letters.toLocaleString('en-US'), C.HUD_DIM]
+        [C.USERNAME, C.HUD_COLOR]
+        // ['rotation ' + deg + '\u00b0   bloom ' + Math.round(bloom * 100).toString().padStart(3, ' ') + '%', C.HUD_DIM],
+        // ['letters ' + letters.toLocaleString('en-US'), C.HUD_DIM]
       ];
       const top = this.height - margin - line * lines.length;
       lines.forEach(([text, col], i) => {
